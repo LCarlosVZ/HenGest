@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
 
 import Proveedores from "./components/Proveedores";
 import Avicultores from "./components/Avicultores";
+import Veterinarios from "./components/Veterinarios";
 
 function App() {
   return (
@@ -17,12 +18,16 @@ function App() {
           <Link to="/avicultores" className="text-blue-600 hover:underline">
             Avicultores
           </Link>
+          <Link to="/veterinarios" className="text-blue-600 hover:underline">
+            Avicultores
+          </Link>
         </nav>
 
         <Routes>
           <Route path="/" element={<h2>Inicio del sistema HENGEST</h2>} />
           <Route path="/proveedores" element={<Proveedores />} />
           <Route path="/avicultores" element={<Avicultores />} />
+          <Route path="/veterinarios" element={<Veterinarios />} />
         </Routes>
       </div>
     </Router>

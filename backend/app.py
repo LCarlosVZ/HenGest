@@ -1,5 +1,5 @@
 # app.py
-# CRUD de Proveedores - Sistema HENGEST
+# CRUD Sistema HENGEST
 # Autor: LCarlosVZ
 # Tecnologías: Python + Flask + SQLite
 
@@ -180,6 +180,92 @@ def eliminar_avicultor(id):
     db.session.delete(avicultor)
     db.session.commit()
     return jsonify({"mensaje": "Avicultor eliminado"})
+
+
+# ===========================
+# MODELO VETERINARIO
+# ===========================
+class Veterinario(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120), nullable=False)
+    cedula = db.Column(db.String(50), nullable=False)
+    telefono = db.Column(db.String(50), nullable=False)
+    correo = db.Column(db.String(120), nullable=False)
+    especialidad = db.Column(db.String(120), nullable=True)
+    estado = db.Column(db.String(20), nullable=False)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "nombre": self.nombre,
+            "cedula": self.cedula,
+            "telefono": self.telefono,
+            "correo": self.correo,
+            "especialidad": self.especialidad,
+            "estado": self.estado
+        }
+
+
+# ===========================
+# CRUD VETERINARIOS
+# ===========================
+@app.route('/veterinarios', methods=['POST'])
+def crear_veterinario():
+    data = request.json
+    nuevo = Veterinario(
+        nombre=data['nombre'],
+        cedula=data['cedula'],
+        telefono=data['telefono'],
+        correo=data['correo'],
+        especialidad=data.get('especialidad'),
+        estado=data['estado']
+    )
+    db.session.add(nuevo)
+    db.session.commit()
+    return jsonify({"mensaje": "Veterinario creado", "veterinario": nuevo.to_dict()}), 201
+
+
+@app.route('/veterinarios', methods=['GET'])
+def obtener_veterinarios():
+    veterinarios = Veterinario.query.all()
+    return jsonify([v.to_dict() for v in veterinarios])
+
+
+@app.route('/veterinarios/<int:id>', methods=['GET'])
+def obtener_veterinario(id):
+    veterinario = Veterinario.query.get(id)
+    if veterinario:
+        return jsonify(veterinario.to_dict())
+    return jsonify({"mensaje": "No encontrado"}), 404
+
+
+@app.route('/veterinarios/<int:id>', methods=['PUT'])
+def actualizar_veterinario(id):
+    veterinario = Veterinario.query.get(id)
+    if not veterinario:
+        return jsonify({"mensaje": "No encontrado"}), 404
+
+    data = request.json
+    veterinario.nombre = data.get('nombre', veterinario.nombre)
+    veterinario.cedula = data.get('cedula', veterinario.cedula)
+    veterinario.telefono = data.get('telefono', veterinario.telefono)
+    veterinario.correo = data.get('correo', veterinario.correo)
+    veterinario.especialidad = data.get('especialidad', veterinario.especialidad)
+    veterinario.estado = data.get('estado', veterinario.estado)
+
+    db.session.commit()
+    return jsonify({"mensaje": "Veterinario actualizado", "veterinario": veterinario.to_dict()})
+
+
+@app.route('/veterinarios/<int:id>', methods=['DELETE'])
+def eliminar_veterinario(id):
+    veterinario = Veterinario.query.get(id)
+    if not veterinario:
+        return jsonify({"mensaje": "No encontrado"}), 404
+
+    db.session.delete(veterinario)
+    db.session.commit()
+    return jsonify({"mensaje": "Veterinario eliminado"})
 
 
 # ===========================
