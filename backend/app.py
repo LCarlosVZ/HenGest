@@ -1,20 +1,37 @@
-# app.py
 # CRUD Sistema HENGEST
 # Autor: LCarlosVZ
-# Tecnologías: Python + Flask + SQLite
+# Tecnologías: Python + Flask + SQLite + JWT
 
 from flask import Flask, request, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
+from flask_jwt_extended import (
+    JWTManager, create_access_token, jwt_required, get_jwt_identity
+)
+from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import timedelta
+import logging
 
 app = Flask(__name__)
 CORS(app)
+
+# ===========================
+# CONFIGURACIÓN JWT
+# ===========================
+app.config['JWT_SECRET_KEY'] = 'hengest_super_secret_key_2024'  # Cambia esto en producción
+# ✅ CORRECCIÓN 1: Usar timedelta en lugar de segundos directos
+app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=1)  # 1 hora en formato correcto
+jwt = JWTManager(app)
+
+# ✅ CORRECCIÓN 2: Activar logging para depuración
+logging.basicConfig(level=logging.DEBUG)
 
 # Configuración DB
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///proveedores.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
+
 
 # ===========================
 # MODELO PROVEEDOR
@@ -35,10 +52,12 @@ class Proveedor(db.Model):
             "calificacion": self.calificacion
         }
 
+
 # ===========================
-# CRUD PROVEEDORES
+# CRUD PROVEEDORES (PROTEGIDOS CON JWT)
 # ===========================
 @app.route('/proveedores', methods=['POST'])
+@jwt_required()
 def crear_proveedor():
     data = request.json
     nuevo = Proveedor(
@@ -53,12 +72,14 @@ def crear_proveedor():
 
 
 @app.route('/proveedores', methods=['GET'])
+@jwt_required()
 def obtener_proveedores():
     proveedores = Proveedor.query.all()
     return jsonify([p.to_dict() for p in proveedores])
 
 
 @app.route('/proveedores/<int:id>', methods=['GET'])
+@jwt_required()
 def obtener_proveedor(id):
     proveedor = Proveedor.query.get(id)
     if proveedor:
@@ -67,6 +88,7 @@ def obtener_proveedor(id):
 
 
 @app.route('/proveedores/<int:id>', methods=['PUT'])
+@jwt_required()
 def actualizar_proveedor(id):
     proveedor = Proveedor.query.get(id)
     if not proveedor:
@@ -83,6 +105,7 @@ def actualizar_proveedor(id):
 
 
 @app.route('/proveedores/<int:id>', methods=['DELETE'])
+@jwt_required()
 def eliminar_proveedor(id):
     proveedor = Proveedor.query.get(id)
     if not proveedor:
@@ -118,10 +141,12 @@ class Avicultor(db.Model):
             "experiencia": self.experiencia
         }
 
+
 # ===========================
-# CRUD AVICULTORES
+# CRUD AVICULTORES (PROTEGIDOS CON JWT)
 # ===========================
 @app.route('/avicultores', methods=['POST'])
+@jwt_required()
 def crear_avicultor():
     data = request.json
     nuevo = Avicultor(
@@ -139,12 +164,14 @@ def crear_avicultor():
 
 
 @app.route('/avicultores', methods=['GET'])
+@jwt_required()
 def obtener_avicultores():
     todos = Avicultor.query.all()
     return jsonify([a.to_dict() for a in todos])
 
 
 @app.route('/avicultores/<int:id>', methods=['GET'])
+@jwt_required()
 def obtener_avicultor(id):
     avicultor = Avicultor.query.get(id)
     if avicultor:
@@ -153,6 +180,7 @@ def obtener_avicultor(id):
 
 
 @app.route('/avicultores/<int:id>', methods=['PUT'])
+@jwt_required()
 def actualizar_avicultor(id):
     avicultor = Avicultor.query.get(id)
     if not avicultor:
@@ -172,6 +200,7 @@ def actualizar_avicultor(id):
 
 
 @app.route('/avicultores/<int:id>', methods=['DELETE'])
+@jwt_required()
 def eliminar_avicultor(id):
     avicultor = Avicultor.query.get(id)
     if not avicultor:
@@ -207,9 +236,10 @@ class Veterinario(db.Model):
 
 
 # ===========================
-# CRUD VETERINARIOS
+# CRUD VETERINARIOS (PROTEGIDOS CON JWT)
 # ===========================
 @app.route('/veterinarios', methods=['POST'])
+@jwt_required()
 def crear_veterinario():
     data = request.json
     nuevo = Veterinario(
@@ -226,12 +256,14 @@ def crear_veterinario():
 
 
 @app.route('/veterinarios', methods=['GET'])
+@jwt_required()
 def obtener_veterinarios():
     veterinarios = Veterinario.query.all()
     return jsonify([v.to_dict() for v in veterinarios])
 
 
 @app.route('/veterinarios/<int:id>', methods=['GET'])
+@jwt_required()
 def obtener_veterinario(id):
     veterinario = Veterinario.query.get(id)
     if veterinario:
@@ -240,6 +272,7 @@ def obtener_veterinario(id):
 
 
 @app.route('/veterinarios/<int:id>', methods=['PUT'])
+@jwt_required()
 def actualizar_veterinario(id):
     veterinario = Veterinario.query.get(id)
     if not veterinario:
@@ -258,6 +291,7 @@ def actualizar_veterinario(id):
 
 
 @app.route('/veterinarios/<int:id>', methods=['DELETE'])
+@jwt_required()
 def eliminar_veterinario(id):
     veterinario = Veterinario.query.get(id)
     if not veterinario:
@@ -266,6 +300,131 @@ def eliminar_veterinario(id):
     db.session.delete(veterinario)
     db.session.commit()
     return jsonify({"mensaje": "Veterinario eliminado"})
+
+
+# ===========================
+# MODELO ADMINISTRADOR
+# ===========================
+class Administrador(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120), nullable=False)
+    correo = db.Column(db.String(120), nullable=False, unique=True)
+    password = db.Column(db.String(200), nullable=False)
+    estado = db.Column(db.String(20), nullable=False)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "nombre": self.nombre,
+            "correo": self.correo,
+            "estado": self.estado
+        }
+
+
+# ===========================
+# CRUD ADMINISTRADOR
+# ===========================
+@app.route('/administradores', methods=['POST'])
+def crear_administrador():
+    data = request.json
+
+    # Verificar si el correo ya existe
+    existe = Administrador.query.filter_by(correo=data['correo']).first()
+    if existe:
+        return jsonify({"mensaje": "El correo ya está registrado"}), 400
+
+    password_hash = generate_password_hash(data['password'])
+
+    nuevo = Administrador(
+        nombre=data['nombre'],
+        correo=data['correo'],
+        password=password_hash,
+        estado=data['estado']
+    )
+
+    db.session.add(nuevo)
+    db.session.commit()
+
+    return jsonify({
+        "mensaje": "Administrador creado",
+        "administrador": nuevo.to_dict()
+    }), 201
+
+
+@app.route('/administradores', methods=['GET'])
+@jwt_required()
+def obtener_administradores():
+    admins = Administrador.query.all()
+    return jsonify([a.to_dict() for a in admins])
+
+
+@app.route('/administradores/<int:id>', methods=['GET'])
+@jwt_required()
+def obtener_administrador(id):
+    admin = Administrador.query.get(id)
+    if admin:
+        return jsonify(admin.to_dict())
+    return jsonify({"mensaje": "No encontrado"}), 404
+
+
+# ===========================
+# RUTAS DE AUTENTICACIÓN
+# ===========================
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.json
+
+    # Validar datos requeridos
+    if not data.get('correo') or not data.get('password'):
+        return jsonify({"mensaje": "Correo y contraseña requeridos"}), 400
+
+    # Buscar administrador
+    admin = Administrador.query.filter_by(correo=data['correo']).first()
+
+    if not admin or not check_password_hash(admin.password, data['password']):
+        return jsonify({"mensaje": "Credenciales incorrectas"}), 401
+
+    if admin.estado != 'activo':
+        return jsonify({"mensaje": "Cuenta inactiva. Contacte al administrador"}), 403
+
+    # ✅ Generar token con claims adicionales
+    access_token = create_access_token(
+        identity=str(admin.id),
+        additional_claims={"rol": "admin"}
+    )
+
+    return jsonify({
+        "mensaje": "Login exitoso",
+        "token": access_token,
+        "administrador": admin.to_dict()
+    }), 200
+
+
+@app.route('/perfil', methods=['GET'])
+@jwt_required()
+def obtener_perfil():
+    admin_id = get_jwt_identity()
+    admin = Administrador.query.get(admin_id)
+
+    if not admin:
+        return jsonify({"mensaje": "Administrador no encontrado"}), 404
+
+    return jsonify({
+        "mensaje": "Perfil obtenido",
+        "administrador": admin.to_dict()
+    }), 200
+
+
+# ===========================
+# RUTA PÚBLICA DE VERIFICACIÓN
+# ===========================
+@app.route('/status', methods=['GET'])
+def status():
+    return jsonify({
+        "mensaje": "API HENGEST funcionando",
+        "version": "1.0.0",
+        "seguridad": "JWT Activado"
+    }), 200
 
 
 # ===========================

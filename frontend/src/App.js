@@ -1,37 +1,70 @@
-// src/App.js
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
-import Proveedores from "./components/Proveedores";
-import Avicultores from "./components/Avicultores";
-import Veterinarios from "./components/Veterinarios";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import AdminLayout from "./layouts/AdminLayout";
+import AdminHome from "./pages/AdminHome";
+
+import Proveedores from "./pages/Proveedores";
+import Avicultores from "./pages/Avicultores";
+import Veterinarios from "./pages/Veterinarios";
 
 function App() {
   return (
     <Router>
-      <div className="p-6">
-        <h1 className="text-3xl font-bold mb-4 text-blue-700">HENGEST</h1>
+      <Routes>
 
-        <nav className="flex gap-4 mb-6">
-          <Link to="/proveedores" className="text-blue-600 hover:underline">
-            Proveedores
-          </Link>
-          <Link to="/avicultores" className="text-blue-600 hover:underline">
-            Avicultores
-          </Link>
-          <Link to="/veterinarios" className="text-blue-600 hover:underline">
-            Avicultores
-          </Link>
-        </nav>
+        {/* RUTAS PÚBLICAS */}
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
 
-        <Routes>
-          <Route path="/" element={<h2>Inicio del sistema HENGEST</h2>} />
-          <Route path="/proveedores" element={<Proveedores />} />
-          <Route path="/avicultores" element={<Avicultores />} />
-          <Route path="/veterinarios" element={<Veterinarios />} />
-        </Routes>
-      </div>
+        {/* ADMIN HOME */}
+        <Route
+          path="/admin"
+          element={
+            <AdminLayout>
+              <AdminHome />
+            </AdminLayout>
+          }
+        />
+
+        {/* RUTAS ADMIN */}
+        <Route
+          path="/admin/proveedores"
+          element={
+            <AdminLayout>
+              <Proveedores />
+            </AdminLayout>
+          }
+        />
+
+        <Route
+          path="/admin/avicultores"
+          element={
+            <AdminLayout>
+              <Avicultores />
+            </AdminLayout>
+          }
+        />
+
+        <Route
+          path="/admin/veterinarios"
+          element={
+            <AdminLayout>
+              <Veterinarios />
+            </AdminLayout>
+          }
+        />
+
+        {/* 404 */}
+        <Route
+          path="*"
+          element={<h2 className="p-6">Página no encontrada</h2>}
+        />
+      </Routes>
     </Router>
   );
 }
 
 export default App;
+
