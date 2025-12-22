@@ -1,4 +1,4 @@
-# CRUD Sistema HENGEST
+# Sistema HENGEST
 # Autor: LCarlosVZ
 # Tecnologías: Python + Flask + SQLite + JWT
 
@@ -19,11 +19,11 @@ CORS(app)
 # CONFIGURACIÓN JWT
 # ===========================
 app.config['JWT_SECRET_KEY'] = 'hengest_super_secret_key_2024'  # Cambia esto en producción
-# ✅ CORRECCIÓN 1: Usar timedelta en lugar de segundos directos
+# Usar timedelta en lugar de segundos directos
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=1)  # 1 hora en formato correcto
 jwt = JWTManager(app)
 
-# ✅ CORRECCIÓN 2: Activar logging para depuración
+# Activar logging para depuración
 logging.basicConfig(level=logging.DEBUG)
 
 # Configuración DB
