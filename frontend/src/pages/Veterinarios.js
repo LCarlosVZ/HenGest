@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import api from "../services/api"; // Importar la instancia configurada
+import api from "../services/api";
 
 function Veterinarios() {
   const [veterinarios, setVeterinarios] = useState([]);
@@ -12,17 +12,17 @@ function Veterinarios() {
     estado: "activo",
   });
 
+  const [editando, setEditando] = useState(null);
+  const [modalAbierto, setModalAbierto] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    // Verificar si hay token
     const token = localStorage.getItem("token");
     if (!token) {
       window.location.href = "/login";
       return;
     }
-
     obtenerVeterinarios();
   }, []);
 
@@ -30,13 +30,12 @@ function Veterinarios() {
     try {
       setLoading(true);
       setError("");
-      const res = await api.get("/veterinarios"); // Usar api
+      const res = await api.get("/veterinarios");
       setVeterinarios(res.data);
     } catch (err) {
       console.error("Error obteniendo veterinarios:", err);
       setError("Error al cargar veterinarios");
 
-      // Redirigir si es error 401
       if (err.response && err.response.status === 401) {
         localStorage.removeItem("token");
         localStorage.removeItem("admin");
@@ -50,14 +49,13 @@ function Veterinarios() {
   const crearVeterinario = async (e) => {
     e.preventDefault();
 
-    // Validar campos requeridos
     if (!nuevo.nombre || !nuevo.cedula || !nuevo.telefono || !nuevo.correo) {
       alert("Por favor complete los campos requeridos (Nombre, Cédula, Teléfono, Correo)");
       return;
     }
 
     try {
-      await api.post("/veterinarios", nuevo); // Usar api
+      await api.post("/veterinarios", nuevo);
       setNuevo({
         nombre: "",
         cedula: "",
@@ -80,7 +78,7 @@ function Veterinarios() {
     }
 
     try {
-      await api.delete(`/veterinarios/${id}`); // Usar api
+      await api.delete(`/veterinarios/${id}`);
       obtenerVeterinarios();
       alert("Veterinario eliminado exitosamente");
     } catch (err) {
@@ -89,15 +87,35 @@ function Veterinarios() {
     }
   };
 
-  // Estilos CSS para inputs
-  const inputStyle = "border p-2 rounded flex-grow min-w-[150px]";
+  const abrirModal = (veterinario) => {
+    setEditando({...veterinario});
+    setModalAbierto(true);
+  };
+
+  const cerrarModal = () => {
+    setEditando(null);
+    setModalAbierto(false);
+  };
+
+  const guardarCambios = async (e) => {
+    e.preventDefault();
+    try {
+      await api.put(`/veterinarios/${editando.id}`, editando);
+      cerrarModal();
+      obtenerVeterinarios();
+      alert("Veterinario actualizado exitosamente");
+    } catch (err) {
+      console.error("Error actualizando veterinario:", err);
+      alert("Error al actualizar veterinario");
+    }
+  };
 
   // Mostrar loading
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-100 flex justify-center items-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Cargando veterinarios...</p>
         </div>
       </div>
@@ -105,14 +123,14 @@ function Veterinarios() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <h1 className="text-4xl font-bold text-green-700 mb-6 text-center">
+    <div className="min-h-screen bg-gray-100 flex flex-col items-center p-6">
+      <h1 className="text-4xl font-bold text-blue-700 mb-8">
         Gestión de Veterinarios – HENGEST
       </h1>
 
       {/* Mensaje de error */}
       {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 max-w-6xl w-full">
           {error}
         </div>
       )}
@@ -120,46 +138,50 @@ function Veterinarios() {
       {/* Formulario */}
       <form
         onSubmit={crearVeterinario}
-        className="bg-white shadow-md rounded-lg p-4 flex flex-wrap gap-2 mb-6"
+        className="flex flex-wrap gap-2 bg-white shadow-md p-4 rounded-lg mb-6 max-w-6xl w-full"
       >
         <input
-          className={inputStyle}
+          type="text"
           placeholder="Nombre *"
+          className="border p-2 rounded flex-grow min-w-[150px]"
           value={nuevo.nombre}
           onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })}
           required
         />
         <input
-          className={inputStyle}
+          type="text"
           placeholder="Cédula *"
+          className="border p-2 rounded flex-grow min-w-[150px]"
           value={nuevo.cedula}
           onChange={(e) => setNuevo({ ...nuevo, cedula: e.target.value })}
           required
         />
         <input
-          className={inputStyle}
+          type="text"
           placeholder="Teléfono *"
+          className="border p-2 rounded flex-grow min-w-[150px]"
           value={nuevo.telefono}
           onChange={(e) => setNuevo({ ...nuevo, telefono: e.target.value })}
           required
         />
         <input
-          className={inputStyle}
-          placeholder="Correo *"
           type="email"
+          placeholder="Correo *"
+          className="border p-2 rounded flex-grow min-w-[150px]"
           value={nuevo.correo}
           onChange={(e) => setNuevo({ ...nuevo, correo: e.target.value })}
           required
         />
         <input
-          className={inputStyle}
+          type="text"
           placeholder="Especialidad"
+          className="border p-2 rounded flex-grow min-w-[150px]"
           value={nuevo.especialidad}
           onChange={(e) => setNuevo({ ...nuevo, especialidad: e.target.value })}
         />
 
         <select
-          className={inputStyle}
+          className="border p-2 rounded min-w-[120px]"
           value={nuevo.estado}
           onChange={(e) => setNuevo({ ...nuevo, estado: e.target.value })}
         >
@@ -169,17 +191,17 @@ function Veterinarios() {
 
         <button
           type="submit"
-          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
         >
           Agregar
         </button>
       </form>
 
       {/* Tabla */}
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-green-600 text-white">
-            <tr>
+      <div className="bg-white shadow-lg rounded-lg overflow-hidden w-full max-w-6xl">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-blue-600 text-white">
               <th className="p-3">ID</th>
               <th className="p-3">Nombre</th>
               <th className="p-3">Cédula</th>
@@ -215,7 +237,13 @@ function Veterinarios() {
                       {v.estado}
                     </span>
                   </td>
-                  <td className="p-3">
+                  <td className="p-3 flex gap-2">
+                    <button
+                      onClick={() => abrirModal(v)}
+                      className="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600"
+                    >
+                      Editar
+                    </button>
                     <button
                       onClick={() => eliminarVeterinario(v.id)}
                       className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700"
@@ -230,9 +258,97 @@ function Veterinarios() {
         </table>
       </div>
 
-      <footer className="mt-8 text-center text-gray-600 text-sm">
+      {/* Modal - IGUAL QUE AVICULTORES */}
+      {modalAbierto && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-96">
+            <h2 className="text-xl font-bold mb-4 text-center">
+              Editar Veterinario
+            </h2>
+
+            <form onSubmit={guardarCambios} className="flex flex-col gap-3">
+              <input
+                type="text"
+                className="border p-2 rounded"
+                placeholder="Nombre"
+                value={editando.nombre || ""}
+                onChange={(e) =>
+                  setEditando({ ...editando, nombre: e.target.value })
+                }
+                required
+              />
+              <input
+                type="text"
+                className="border p-2 rounded"
+                placeholder="Cédula"
+                value={editando.cedula || ""}
+                onChange={(e) =>
+                  setEditando({ ...editando, cedula: e.target.value })
+                }
+                required
+              />
+              <input
+                type="text"
+                className="border p-2 rounded"
+                placeholder="Teléfono"
+                value={editando.telefono || ""}
+                onChange={(e) =>
+                  setEditando({ ...editando, telefono: e.target.value })
+                }
+                required
+              />
+              <input
+                type="email"
+                className="border p-2 rounded"
+                placeholder="Correo"
+                value={editando.correo || ""}
+                onChange={(e) =>
+                  setEditando({ ...editando, correo: e.target.value })
+                }
+                required
+              />
+              <input
+                type="text"
+                className="border p-2 rounded"
+                placeholder="Especialidad"
+                value={editando.especialidad || ""}
+                onChange={(e) =>
+                  setEditando({ ...editando, especialidad: e.target.value })
+                }
+              />
+              <select
+                className="border p-2 rounded"
+                value={editando.estado || "activo"}
+                onChange={(e) =>
+                  setEditando({ ...editando, estado: e.target.value })
+                }
+              >
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+              </select>
+              <div className="flex justify-between mt-3">
+                <button
+                  type="button"
+                  onClick={cerrarModal}
+                  className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                >
+                  Guardar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <footer className="mt-8 text-gray-600 text-sm">
         © 2025 <span className="font-semibold">HENGEST</span> — Desarrollado por{" "}
-        <a href="#" className="text-green-600 hover:underline">
+        <a href="#" className="text-blue-600 hover:underline">
           LCarlosVZ
         </a>
       </footer>
