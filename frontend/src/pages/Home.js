@@ -20,7 +20,7 @@ function Home() {
       </Link>
 
       <footer className="mt-10 text-sm text-gray-500">
-        © 2025 HENGEST — Desarrollado por LCarlosVZ
+        © 2026 HENGEST — Desarrollado por LCarlosVZ
       </footer>
     </div>
   );

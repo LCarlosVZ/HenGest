@@ -10,16 +10,8 @@ import logging
 
 # Importar modelos y lógica
 from models.models_admin import db
-from admin_logic import (
-    crear_administrador, obtener_administradores, obtener_administrador,
-    login, obtener_perfil,
-    crear_proveedor, obtener_proveedores, obtener_proveedor,
-    actualizar_proveedor, eliminar_proveedor,
-    crear_avicultor, obtener_avicultores, obtener_avicultor,
-    actualizar_avicultor, eliminar_avicultor,
-    crear_veterinario, obtener_veterinarios, obtener_veterinario,
-    actualizar_veterinario, eliminar_veterinario
-)
+# Cambia el import completo por:
+from admin_logic import *
 
 app = Flask(__name__)
 CORS(app)
@@ -156,6 +148,112 @@ def status():
         "version": "1.0.0",
         "seguridad": "JWT Activado"
     }), 200
+
+# ===========================
+# RUTAS PARA PANEL DE CONTROL ADMINISTRATIVO
+# ===========================
+
+# 1. ESTADO DEL SISTEMA - Dashboard
+@app.route('/admin/estado', methods=['GET'])
+@jwt_required()
+def estado_sistema_route():
+    from admin_logic import obtener_estado_sistema
+    return obtener_estado_sistema()
+
+# 2. CONFIGURACIONES DEL SISTEMA
+@app.route('/admin/configuraciones', methods=['GET'])
+@jwt_required()
+def obtener_configuraciones_route():
+    from admin_logic import obtener_configuraciones
+    return obtener_configuraciones()
+
+@app.route('/admin/configuraciones/<clave>', methods=['GET'])
+@jwt_required()
+def obtener_configuracion_route(clave):
+    from admin_logic import obtener_configuracion
+    return obtener_configuracion(clave)
+
+@app.route('/admin/configuraciones/<clave>', methods=['PUT'])
+@jwt_required()
+def actualizar_configuracion_route(clave):
+    from admin_logic import actualizar_configuracion
+    return actualizar_configuracion(clave)
+
+# 3. LOGS Y ACTIVIDAD
+@app.route('/admin/logs', methods=['GET'])
+@jwt_required()
+def obtener_logs_route():
+    from admin_logic import obtener_logs
+    return obtener_logs()
+
+@app.route('/admin/actividad/reciente', methods=['GET'])
+@jwt_required()
+def actividad_reciente_route():
+    from admin_logic import obtener_actividad_reciente
+    return obtener_actividad_reciente()
+
+# 4. ALERTAS AUTOMÁTICAS
+@app.route('/admin/alertas', methods=['GET'])
+@jwt_required()
+def obtener_alertas_route():
+    from admin_logic import obtener_alertas
+    return obtener_alertas()
+
+@app.route('/admin/alertas/verificar', methods=['POST'])
+@jwt_required()
+def verificar_inconsistencias_route():
+    from admin_logic import verificar_inconsistencias
+    return verificar_inconsistencias()
+
+@app.route('/admin/alertas/<int:id>/leida', methods=['PUT'])
+@jwt_required()
+def marcar_alerta_leida_route(id):
+    from admin_logic import marcar_alerta_leida
+    return marcar_alerta_leida(id)
+
+@app.route('/admin/alertas/<int:id>/resolver', methods=['PUT'])
+@jwt_required()
+def resolver_alerta_route(id):
+    from admin_logic import resolver_alerta
+    return resolver_alerta(id)
+
+# 5. REPORTES Y EXPORTACIÓN
+@app.route('/admin/reportes/proveedores', methods=['GET'])
+@jwt_required()
+def reporte_proveedores_route():
+    from admin_logic import generar_reporte_proveedores
+    return generar_reporte_proveedores()
+
+@app.route('/admin/reportes/avicultores', methods=['GET'])
+@jwt_required()
+def reporte_avicultores_route():
+    from admin_logic import generar_reporte_avicultores
+    return generar_reporte_avicultores()
+
+@app.route('/admin/reportes/veterinarios', methods=['GET'])
+@jwt_required()
+def reporte_veterinarios_route():
+    from admin_logic import generar_reporte_veterinarios
+    return generar_reporte_veterinarios()
+
+@app.route('/admin/reportes/alertas', methods=['GET'])
+@jwt_required()
+def reporte_alertas_route():
+    from admin_logic import generar_reporte_alertas
+    return generar_reporte_alertas()
+
+# 6. MONITOREO EN TIEMPO REAL
+@app.route('/admin/monitoreo', methods=['GET'])
+@jwt_required()
+def monitoreo_tiempo_real_route():
+    from admin_logic import obtener_metricas_tiempo_real
+    return obtener_metricas_tiempo_real()
+
+@app.route('/admin/verificacion/manual', methods=['POST'])
+@jwt_required()
+def verificacion_manual_route():
+    from admin_logic import ejecutar_verificacion_manual
+    return ejecutar_verificacion_manual()
 
 # ===========================
 # RUN

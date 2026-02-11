@@ -347,10 +347,8 @@ function Veterinarios() {
       )}
 
       <footer className="mt-8 text-gray-600 text-sm">
-        © 2025 <span className="font-semibold">HENGEST</span> — Desarrollado por{" "}
-        <a href="#" className="text-blue-600 hover:underline">
-          LCarlosVZ
-        </a>
+        © 2026 <span className="font-semibold">HENGEST</span> — Desarrollado por{" "}
+        <span className="text-blue-600">LCarlosVZ</span>
       </footer>
     </div>
   );

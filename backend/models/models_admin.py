@@ -1,5 +1,13 @@
 # models.py
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime, timedelta
+import json
+from sqlalchemy import func, and_, or_, not_, desc
+import csv
+import io
+import xlsxwriter
+from flask import send_file, make_response
+import hashlib
 
 db = SQLAlchemy()
 
@@ -77,4 +85,80 @@ class Administrador(db.Model):
             "nombre": self.nombre,
             "correo": self.correo,
             "estado": self.estado
+        }
+
+
+class ConfiguracionSistema(db.Model):
+    """Parámetros configurables del sistema"""
+    __tablename__ = 'configuracion_sistema'
+    id = db.Column(db.Integer, primary_key=True)
+    clave = db.Column(db.String(100), nullable=False, unique=True)
+    valor = db.Column(db.String(500), nullable=False)
+    descripcion = db.Column(db.String(200))
+    tipo = db.Column(db.String(50), default='texto')
+    editable = db.Column(db.Boolean, default=True)
+    actualizado_por = db.Column(db.Integer, db.ForeignKey('administrador.id'))
+    actualizado_en = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "clave": self.clave,
+            "valor": self.valor,
+            "descripcion": self.descripcion,
+            "tipo": self.tipo,
+            "editable": self.editable,
+            "actualizado_en": self.actualizado_en.isoformat() if self.actualizado_en else None
+        }
+
+
+class LogActividad(db.Model):
+    """Registro de actividad del sistema"""
+    __tablename__ = 'log_actividad'
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('administrador.id'), nullable=True)
+    usuario_nombre = db.Column(db.String(120))
+    accion = db.Column(db.String(100), nullable=False)
+    entidad = db.Column(db.String(50))
+    entidad_id = db.Column(db.Integer)
+    detalle = db.Column(db.Text)
+    ip_address = db.Column(db.String(45))
+    user_agent = db.Column(db.String(200))
+    fecha = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "usuario": self.usuario_nombre or "Sistema",
+            "accion": self.accion,
+            "entidad": self.entidad,
+            "detalle": self.detalle,
+            "fecha": self.fecha.isoformat()
+        }
+
+
+class AlertaSistema(db.Model):
+    """Alertas automáticas por inconsistencias"""
+    __tablename__ = 'alerta_sistema'
+    id = db.Column(db.Integer, primary_key=True)
+    tipo = db.Column(db.String(50), nullable=False)
+    titulo = db.Column(db.String(200), nullable=False)
+    mensaje = db.Column(db.Text, nullable=False)
+    entidad = db.Column(db.String(50))
+    entidad_id = db.Column(db.Integer)
+    leida = db.Column(db.Boolean, default=False)
+    resuelta = db.Column(db.Boolean, default=False)
+    creada_en = db.Column(db.DateTime, default=datetime.utcnow)
+    resuelta_en = db.Column(db.DateTime)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "tipo": self.tipo,
+            "titulo": self.titulo,
+            "mensaje": self.mensaje,
+            "entidad": self.entidad,
+            "leida": self.leida,
+            "resuelta": self.resuelta,
+            "creada_en": self.creada_en.isoformat()
         }
