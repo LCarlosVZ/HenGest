@@ -8,7 +8,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import LogoutIcon from '@mui/icons-material/Logout';
-import axios from "axios";
+import api from "../services/api";
 
 function Sidebar() {
   const [admin, setAdmin] = useState(null);
@@ -20,18 +20,14 @@ function Sidebar() {
     if (!token) return navigate("/login");
 
     // Obtener perfil
-    axios.get("http://localhost:5000/perfil", {
-      headers: { Authorization: `Bearer ${token}` }
-    })
+    api.get("/perfil")
     .then(res => {
       if (res.data.administrador) setAdmin(res.data.administrador);
     })
     .catch(() => navigate("/login"));
 
     // Obtener alertas no leídas
-    axios.get("http://localhost:5000/admin/alertas?activas=true&no_leidas=true", {
-      headers: { Authorization: `Bearer ${token}` }
-    })
+    api.get("/alertas?activas=true&no_leidas=true")
     .then(res => {
       if (res.data.success) {
         setAlertasNoLeidas(res.data.no_leidas || 0);
@@ -105,7 +101,7 @@ function Sidebar() {
 
         {/* SECCIÓN: MONITOREO */}
         <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Monitoreo</p>
-        <Link to="/admin/alertas" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200 relative">
+        <Link to="/alertas" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200 relative">
           <NotificationsIcon fontSize="small" className="text-blue-200" />
           <span className="text-sm font-medium">Alertas</span>
           {alertasNoLeidas > 0 && (
@@ -114,22 +110,22 @@ function Sidebar() {
             </span>
           )}
         </Link>
-        <Link to="/admin/logs" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+        <Link to="/actividad" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
           <AssessmentIcon fontSize="small" className="text-blue-200" />
           <span className="text-sm font-medium">Actividad</span>
         </Link>
-        <Link to="/admin/monitoreo" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+        <Link to="/monitoreo" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
           <DashboardIcon fontSize="small" className="text-blue-200" />
           <span className="text-sm font-medium">Monitoreo</span>
         </Link>
 
         {/* SECCIÓN: CONFIGURACIÓN */}
         <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Sistema</p>
-        <Link to="/admin/configuraciones" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+        <Link to="/configuracion" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
           <SettingsIcon fontSize="small" className="text-blue-200" />
           <span className="text-sm font-medium">Configuración</span>
         </Link>
-        <Link to="/admin/reportes" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+        <Link to="/reportes" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
           <AssessmentIcon fontSize="small" className="text-blue-200" />
           <span className="text-sm font-medium">Reportes</span>
         </Link>

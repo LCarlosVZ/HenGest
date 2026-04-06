@@ -61,30 +61,38 @@ def obtener_administrador(id):
 def login():
     data = request.json
 
-    # Validar datos requeridos
     if not data.get('correo') or not data.get('password'):
         return jsonify({"mensaje": "Correo y contraseña requeridos"}), 400
 
-    # Buscar administrador
-    admin = Administrador.query.filter_by(correo=data['correo']).first()
+    tipo = data.get('tipo', 'admin')
 
-    if not admin or not check_password_hash(admin.password, data['password']):
+    usuario = None
+    if tipo == 'admin':
+        usuario = Administrador.query.filter_by(correo=data['correo']).first()
+    elif tipo == 'proveedor':
+        usuario = Proveedor.query.filter_by(correo=data['correo']).first()
+    elif tipo == 'veterinario':
+        usuario = Veterinario.query.filter_by(correo=data['correo']).first()
+    elif tipo == 'avicultor':
+        usuario = Avicultor.query.filter_by(correo=data['correo']).first()
+
+    if not usuario or not usuario.password or not check_password_hash(usuario.password, data['password']):
         return jsonify({"mensaje": "Credenciales incorrectas"}), 401
 
-    if admin.estado != 'activo':
+    if hasattr(usuario, 'estado') and usuario.estado != 'activo':
         return jsonify({"mensaje": "Cuenta inactiva. Contacte al administrador"}), 403
 
-    # ✅ Generar token con claims adicionales
     from flask_jwt_extended import create_access_token
     access_token = create_access_token(
-        identity=str(admin.id),
-        additional_claims={"rol": "admin"}
+        identity=str(usuario.id),
+        additional_claims={"rol": tipo}
     )
 
     return jsonify({
         "mensaje": "Login exitoso",
         "token": access_token,
-        "administrador": admin.to_dict()
+        "usuario": usuario.to_dict(),
+        "tipo": tipo
     }), 200
 
 
@@ -106,11 +114,20 @@ def obtener_perfil():
 # ===========================
 def crear_proveedor():
     data = request.json
+    
+    existe = Proveedor.query.filter_by(correo=data.get('correo')).first()
+    if existe:
+        return jsonify({"mensaje": "El correo ya está registrado"}), 400
+        
+    password_hash = generate_password_hash(data['password']) if data.get('password') else None
+    
     nuevo = Proveedor(
         nombre=data['nombre'],
         contacto=data['contacto'],
         direccion=data['direccion'],
-        calificacion=data.get('calificacion')
+        calificacion=data.get('calificacion'),
+        correo=data.get('correo'),
+        password=password_hash
     )
     db.session.add(nuevo)
     db.session.commit()
@@ -139,6 +156,11 @@ def actualizar_proveedor(id):
     proveedor.contacto = data.get('contacto', proveedor.contacto)
     proveedor.direccion = data.get('direccion', proveedor.direccion)
     proveedor.calificacion = data.get('calificacion', proveedor.calificacion)
+    
+    if 'correo' in data:
+        proveedor.correo = data['correo']
+    if 'password' in data and data['password']:
+        proveedor.password = generate_password_hash(data['password'])
 
     db.session.commit()
     return jsonify({"mensaje": "Proveedor actualizado", "proveedor": proveedor.to_dict()})
@@ -159,11 +181,18 @@ def eliminar_proveedor(id):
 # ===========================
 def crear_avicultor():
     data = request.json
+    existe = Avicultor.query.filter_by(correo=data.get('correo')).first()
+    if existe:
+        return jsonify({"mensaje": "El correo ya está registrado"}), 400
+        
+    password_hash = generate_password_hash(data['password']) if data.get('password') else None
+    
     nuevo = Avicultor(
         nombre=data['nombre'],
         cedula=data['cedula'],
         telefono=data['telefono'],
         correo=data['correo'],
+        password=password_hash,
         lote_asignado=data['lote_asignado'],
         estado=data['estado'],
         experiencia=data.get('experiencia')
@@ -198,6 +227,9 @@ def actualizar_avicultor(id):
     avicultor.lote_asignado = data.get('lote_asignado', avicultor.lote_asignado)
     avicultor.estado = data.get('estado', avicultor.estado)
     avicultor.experiencia = data.get('experiencia', avicultor.experiencia)
+    
+    if 'password' in data and data['password']:
+        avicultor.password = generate_password_hash(data['password'])
 
     db.session.commit()
     return jsonify({"mensaje": "Avicultor actualizado", "avicultor": avicultor.to_dict()})
@@ -218,11 +250,18 @@ def eliminar_avicultor(id):
 # ===========================
 def crear_veterinario():
     data = request.json
+    existe = Veterinario.query.filter_by(correo=data.get('correo')).first()
+    if existe:
+        return jsonify({"mensaje": "El correo ya está registrado"}), 400
+        
+    password_hash = generate_password_hash(data['password']) if data.get('password') else None
+    
     nuevo = Veterinario(
         nombre=data['nombre'],
         cedula=data['cedula'],
         telefono=data['telefono'],
         correo=data['correo'],
+        password=password_hash,
         especialidad=data.get('especialidad'),
         estado=data['estado']
     )
@@ -255,6 +294,9 @@ def actualizar_veterinario(id):
     veterinario.correo = data.get('correo', veterinario.correo)
     veterinario.especialidad = data.get('especialidad', veterinario.especialidad)
     veterinario.estado = data.get('estado', veterinario.estado)
+
+    if 'password' in data and data['password']:
+        veterinario.password = generate_password_hash(data['password'])
 
     db.session.commit()
     return jsonify({"mensaje": "Veterinario actualizado", "veterinario": veterinario.to_dict()})

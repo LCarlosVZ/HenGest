@@ -14,9 +14,9 @@ import Veterinarios from "./pages/Veterinarios";
 // ===========================
 import Dashboard from "./pages/admin/Dashboard";
 import Alertas from "./pages/admin/Alertas";
-import LogsActividad from "./pages/admin/LogsActividad";
+import Actividad from "./pages/admin/Actividad";
 import Monitoreo from "./pages/admin/Monitoreo";
-import Configuraciones from "./pages/admin/Configuraciones";
+import Configuracion from "./pages/admin/Configuracion";
 import Reportes from "./pages/admin/Reportes";
 
 function App() {
@@ -88,7 +88,7 @@ function App() {
 
         {/* Alertas automáticas */}
         <Route
-          path="/admin/alertas"
+          path="/alertas"
           element={
             <AdminLayout>
               <Alertas />
@@ -98,17 +98,17 @@ function App() {
 
         {/* Logs de actividad */}
         <Route
-          path="/admin/logs"
+          path="/actividad"
           element={
             <AdminLayout>
-              <LogsActividad />
+              <Actividad />
             </AdminLayout>
           }
         />
 
         {/* Monitoreo en tiempo real */}
         <Route
-          path="/admin/monitoreo"
+          path="/monitoreo"
           element={
             <AdminLayout>
               <Monitoreo />
@@ -118,17 +118,17 @@ function App() {
 
         {/* Configuraciones del sistema */}
         <Route
-          path="/admin/configuraciones"
+          path="/configuracion"
           element={
             <AdminLayout>
-              <Configuraciones />
+              <Configuracion />
             </AdminLayout>
           }
         />
 
         {/* Reportes y exportación */}
         <Route
-          path="/admin/reportes"
+          path="/reportes"
           element={
             <AdminLayout>
               <Reportes />
@@ -138,7 +138,7 @@ function App() {
 
         {/* Ruta para reportes específicos (opcional) */}
         <Route
-          path="/admin/reportes/:tipo"
+          path="/reportes/:tipo"
           element={
             <AdminLayout>
               <Reportes />

@@ -17,6 +17,8 @@ class Proveedor(db.Model):
     contacto = db.Column(db.String(100), nullable=False)
     direccion = db.Column(db.String(200), nullable=False)
     calificacion = db.Column(db.Integer, nullable=True)
+    correo = db.Column(db.String(120), unique=True, nullable=True)
+    password = db.Column(db.String(200), nullable=True)
 
     def to_dict(self):
         return {
@@ -24,7 +26,8 @@ class Proveedor(db.Model):
             "nombre": self.nombre,
             "contacto": self.contacto,
             "direccion": self.direccion,
-            "calificacion": self.calificacion
+            "calificacion": self.calificacion,
+            "correo": self.correo
         }
 
 
@@ -33,7 +36,8 @@ class Avicultor(db.Model):
     nombre = db.Column(db.String(120), nullable=False)
     cedula = db.Column(db.String(50), nullable=False)
     telefono = db.Column(db.String(50), nullable=False)
-    correo = db.Column(db.String(120), nullable=False)
+    correo = db.Column(db.String(120), nullable=False, unique=True)
+    password = db.Column(db.String(200), nullable=True)
     lote_asignado = db.Column(db.String(120), nullable=False)
     estado = db.Column(db.String(20), nullable=False)
     experiencia = db.Column(db.String(50), nullable=True)
@@ -56,7 +60,8 @@ class Veterinario(db.Model):
     nombre = db.Column(db.String(120), nullable=False)
     cedula = db.Column(db.String(50), nullable=False)
     telefono = db.Column(db.String(50), nullable=False)
-    correo = db.Column(db.String(120), nullable=False)
+    correo = db.Column(db.String(120), nullable=False, unique=True)
+    password = db.Column(db.String(200), nullable=True)
     especialidad = db.Column(db.String(120), nullable=True)
     estado = db.Column(db.String(20), nullable=False)
 

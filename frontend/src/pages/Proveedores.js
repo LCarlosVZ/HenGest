@@ -9,6 +9,8 @@ function Proveedores() {
     contacto: "",
     direccion: "",
     calificacion: "",
+    correo: "",
+    password: "",
   });
 
   const [editando, setEditando] = useState(null);
@@ -57,7 +59,7 @@ function Proveedores() {
 
     try {
       await api.post("/proveedores", nuevo); // Usar api
-      setNuevo({ nombre: "", contacto: "", direccion: "", calificacion: "" });
+      setNuevo({ nombre: "", contacto: "", direccion: "", calificacion: "", correo: "", password: "" });
       obtenerProveedores();
       alert("Proveedor creado exitosamente");
     } catch (err) {
@@ -116,22 +118,20 @@ function Proveedores() {
     );
   }
 
-  // Mostrar error
-  if (error && proveedores.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-6">
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-          <p>{error}</p>
-        </div>
+  // Mostrar error leve si falla la carga
+  const errorDisplay = error && proveedores.length === 0 ? (
+    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 w-full max-w-5xl text-center">
+      <p>{error}. Por favor, intente recargar la página o verifique su conexión.</p>
+      {error.includes("401") && (
         <button
           onClick={() => window.location.href = "/login"}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="mt-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
         >
           Ir al login
         </button>
-      </div>
-    );
-  }
+      )}
+    </div>
+  ) : null;
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col items-center p-6">
@@ -139,12 +139,12 @@ function Proveedores() {
         Gestión de Proveedores – HENGEST
       </h1>
 
-      {/* Mensaje de error */}
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      {/* Mensaje de error (si existe) */}
+      {errorDisplay || (error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 w-full max-w-5xl">
           {error}
         </div>
-      )}
+      ))}
 
       {/* Formulario */}
       <form
@@ -170,9 +170,26 @@ function Proveedores() {
         <input
           type="text"
           placeholder="Dirección *"
-          className="border p-2 rounded flex-grow min-w-[200px]"
+          className="border p-2 rounded flex-grow min-w-[150px]"
           value={nuevo.direccion}
           onChange={(e) => setNuevo({ ...nuevo, direccion: e.target.value })}
+          required
+        />
+        <input
+          type="email"
+          placeholder="Correo *"
+          className="border p-2 rounded flex-grow min-w-[150px]"
+          value={nuevo.correo}
+          onChange={(e) => setNuevo({ ...nuevo, correo: e.target.value })}
+          required
+        />
+        <input
+          type="password"
+          placeholder="Contraseña *"
+          minLength="6"
+          className="border p-2 rounded flex-grow min-w-[150px]"
+          value={nuevo.password}
+          onChange={(e) => setNuevo({ ...nuevo, password: e.target.value })}
           required
         />
 
@@ -204,6 +221,7 @@ function Proveedores() {
             <tr className="bg-blue-600 text-white">
               <th className="p-3">ID</th>
               <th className="p-3">Nombre</th>
+              <th className="p-3">Correo</th>
               <th className="p-3">Contacto</th>
               <th className="p-3">Dirección</th>
               <th className="p-3">Calificación</th>
@@ -222,6 +240,7 @@ function Proveedores() {
                 <tr key={p.id} className="border-b hover:bg-gray-50">
                   <td className="p-3">{p.id}</td>
                   <td className="p-3">{p.nombre}</td>
+                  <td className="p-3">{p.correo || "N/A"}</td>
                   <td className="p-3">{p.contacto}</td>
                   <td className="p-3">{p.direccion}</td>
                   <td className="p-3">
@@ -286,6 +305,26 @@ function Proveedores() {
                   setEditando({ ...editando, direccion: e.target.value })
                 }
                 required
+              />
+              <input
+                type="email"
+                placeholder="Correo"
+                className="border p-2 rounded"
+                value={editando.correo || ""}
+                onChange={(e) =>
+                  setEditando({ ...editando, correo: e.target.value })
+                }
+                required
+              />
+              <input
+                type="password"
+                placeholder="Nueva Contraseña (opcional)"
+                minLength="6"
+                className="border p-2 rounded"
+                value={editando.password || ""}
+                onChange={(e) =>
+                  setEditando({ ...editando, password: e.target.value })
+                }
               />
               <select
                 className="border p-2 rounded"

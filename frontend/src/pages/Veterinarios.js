@@ -8,8 +8,8 @@ function Veterinarios() {
     cedula: "",
     telefono: "",
     correo: "",
-    especialidad: "",
     estado: "activo",
+    password: "",
   });
 
   const [editando, setEditando] = useState(null);
@@ -61,8 +61,8 @@ function Veterinarios() {
         cedula: "",
         telefono: "",
         correo: "",
-        especialidad: "",
         estado: "activo",
+        password: "",
       });
       obtenerVeterinarios();
       alert("Veterinario creado exitosamente");
@@ -122,18 +122,33 @@ function Veterinarios() {
     );
   }
 
+  // Mostrar error leve si falla la carga
+  const errorDisplay = error && veterinarios.length === 0 ? (
+    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 w-full max-w-6xl text-center">
+      <p>{error}. Por favor, intente recargar la página o verifique su conexión.</p>
+      {error.includes("401") && (
+        <button
+          onClick={() => window.location.href = "/login"}
+          className="mt-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+        >
+          Ir al login
+        </button>
+      )}
+    </div>
+  ) : null;
+
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col items-center p-6">
       <h1 className="text-4xl font-bold text-blue-700 mb-8">
         Gestión de Veterinarios – HENGEST
       </h1>
 
-      {/* Mensaje de error */}
-      {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 max-w-6xl w-full">
+      {/* Mensaje de error (si existe) */}
+      {errorDisplay || (error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 w-full max-w-6xl">
           {error}
         </div>
-      )}
+      ))}
 
       {/* Formulario */}
       <form
@@ -170,6 +185,15 @@ function Veterinarios() {
           className="border p-2 rounded flex-grow min-w-[150px]"
           value={nuevo.correo}
           onChange={(e) => setNuevo({ ...nuevo, correo: e.target.value })}
+          required
+        />
+        <input
+          type="password"
+          placeholder="Contraseña *"
+          minLength="6"
+          className="border p-2 rounded flex-grow min-w-[150px]"
+          value={nuevo.password}
+          onChange={(e) => setNuevo({ ...nuevo, password: e.target.value })}
           required
         />
         <input
@@ -305,7 +329,16 @@ function Veterinarios() {
                 onChange={(e) =>
                   setEditando({ ...editando, correo: e.target.value })
                 }
-                required
+        />
+              <input
+                type="password"
+                className="border p-2 rounded"
+                placeholder="Nueva Contraseña (opcional)"
+                minLength="6"
+                value={editando.password || ""}
+                onChange={(e) =>
+                  setEditando({ ...editando, password: e.target.value })
+                }
               />
               <input
                 type="text"

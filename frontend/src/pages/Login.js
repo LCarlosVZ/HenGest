@@ -7,6 +7,7 @@ const API_URL = "http://127.0.0.1:5000/login";
 function Login() {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
+  const [tipo, setTipo] = useState("admin");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -18,16 +19,17 @@ function Login() {
       const res = await axios.post(API_URL, {
         correo,
         password,
+        tipo
       });
 
       // 🔐 GUARDAR CORRECTAMENTE
       localStorage.setItem("token", res.data.token);
       localStorage.setItem(
-        "admin",
-        JSON.stringify(res.data.administrador)
+        "usuario",
+        JSON.stringify(res.data.usuario || res.data.administrador)
       );
 
-      navigate("/admin");
+      navigate(tipo === "admin" ? "/admin" : `/${tipo}`);
     } catch (err) {
       console.error(err);
       setError("Credenciales incorrectas");
@@ -58,6 +60,17 @@ function Login() {
           onChange={(e) => setCorreo(e.target.value)}
           required
         />
+        
+        <select
+          className="border p-2 rounded w-full mb-4"
+          value={tipo}
+          onChange={(e) => setTipo(e.target.value)}
+        >
+          <option value="admin">Administrador</option>
+          <option value="proveedor">Proveedor</option>
+          <option value="veterinario">Veterinario</option>
+          <option value="avicultor">Avicultor</option>
+        </select>
 
         <input
           type="password"

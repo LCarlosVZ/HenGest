@@ -13,6 +13,18 @@ from models.models_admin import db
 # Cambia el import completo por:
 from admin_logic import *
 
+# Nuevos Modelos
+from models.alerta import Alerta
+from models.actividad import Actividad
+from models.configuracion import Configuracion
+from models.reporte import Reporte
+
+# Blueprints
+from routes.alertas import alertas_bp
+from routes.actividad import actividad_bp
+from routes.configuracion import configuracion_bp
+from routes.reportes import reportes_bp
+
 app = Flask(__name__)
 CORS(app)
 
@@ -32,6 +44,14 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Inicializar db con la app
 db.init_app(app)
+
+# ===========================
+# REGISTRO DE BLUEPRINTS
+# ===========================
+app.register_blueprint(alertas_bp)
+app.register_blueprint(actividad_bp)
+app.register_blueprint(configuracion_bp)
+app.register_blueprint(reportes_bp)
 
 # ===========================
 # RUTAS - Solo definen las rutas y decoradores
