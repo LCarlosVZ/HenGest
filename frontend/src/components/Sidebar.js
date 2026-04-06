@@ -11,29 +11,50 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import api from "../services/api";
 
 function Sidebar() {
-  const [admin, setAdmin] = useState(null);
+  const [user, setUser] = useState(null);
+  const [rol, setRol] = useState(null);
   const [alertasNoLeidas, setAlertasNoLeidas] = useState(0);
   const navigate = useNavigate();
+
+  const decodeToken = (token) => {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    } catch (e) { return null; }
+  };
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return navigate("/login");
 
-    // Obtener perfil
+    // Obtener perfil y rol
+    const decoded = decodeToken(token);
+    if (!decoded) return navigate("/login");
+    
+    // El sub es un JSON stringificado
+    const sub = JSON.parse(decoded.sub);
+    setRol(sub.tipo);
+
     api.get("/perfil")
     .then(res => {
-      if (res.data.administrador) setAdmin(res.data.administrador);
+      if (res.data.usuario) setUser(res.data.usuario);
     })
     .catch(() => navigate("/login"));
 
-    // Obtener alertas no leídas
-    api.get("/alertas?activas=true&no_leidas=true")
-    .then(res => {
-      if (res.data.success) {
-        setAlertasNoLeidas(res.data.no_leidas || 0);
-      }
-    })
-    .catch(err => console.log("Error obteniendo alertas:", err));
+    if (sub.tipo === 'admin') {
+      // Obtener alertas no leídas solo para admin
+      api.get("/admin/alertas?activas=true&no_leidas=true")
+      .then(res => {
+        if (res.data.success) {
+          setAlertasNoLeidas(res.data.no_leidas || 0);
+        }
+      })
+      .catch(err => console.log("Error obteniendo alertas:", err));
+    }
 
   }, [navigate]);
 
@@ -61,14 +82,14 @@ function Sidebar() {
         </div>
 
         {/* Perfil de usuario */}
-        {admin && (
+        {user && (
           <div className="flex items-center gap-3 px-4 py-4 bg-blue-800/50 mx-2 rounded-lg mt-2">
             <div className="w-10 h-10 bg-white text-blue-700 rounded-full flex items-center justify-center font-bold shadow-md">
-              {getInitials(admin.correo)}
+              {getInitials(user.correo)}
             </div>
             <div className="flex flex-col overflow-hidden">
-              <span className="text-sm font-semibold truncate">{admin.correo}</span>
-              <span className="text-xs text-blue-200">Administrador</span>
+              <span className="text-sm font-semibold truncate">{user.correo}</span>
+              <span className="text-xs text-blue-200 capitalize">{rol}</span>
             </div>
           </div>
         )}
@@ -77,58 +98,84 @@ function Sidebar() {
       {/* ========== NAVEGACIÓN - SCROLLABLE ========== */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin scrollbar-thumb-blue-600 scrollbar-track-blue-900">
 
-        {/* SECCIÓN: PRINCIPAL */}
-        <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-2">Principal</p>
-        <Link to="/admin/dashboard" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
-          <DashboardIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Dashboard</span>
-        </Link>
+        {/* ========== MENÚ ADMIN ========== */}
+        {rol === 'admin' && (
+          <>
+            <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-2">Principal</p>
+            <Link to="/admin/dashboard" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <DashboardIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Dashboard</span>
+            </Link>
 
-        {/* SECCIÓN: GESTIÓN */}
-        <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Gestión</p>
-        <Link to="/admin/proveedores" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
-          <LocalShippingIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Proveedores</span>
-        </Link>
-        <Link to="/admin/avicultores" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
-          <PeopleIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Avicultores</span>
-        </Link>
-        <Link to="/admin/veterinarios" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
-          <MedicalServicesIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Veterinarios</span>
-        </Link>
+            <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Gestión</p>
+            <Link to="/admin/proveedores" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <LocalShippingIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Proveedores</span>
+            </Link>
+            <Link to="/admin/avicultores" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <PeopleIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Avicultores</span>
+            </Link>
+            <Link to="/admin/veterinarios" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <MedicalServicesIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Veterinarios</span>
+            </Link>
 
-        {/* SECCIÓN: MONITOREO */}
-        <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Monitoreo</p>
-        <Link to="/alertas" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200 relative">
-          <NotificationsIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Alertas</span>
-          {alertasNoLeidas > 0 && (
-            <span className="absolute right-3 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-              {alertasNoLeidas > 9 ? '9+' : alertasNoLeidas}
-            </span>
-          )}
-        </Link>
-        <Link to="/actividad" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
-          <AssessmentIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Actividad</span>
-        </Link>
-        <Link to="/monitoreo" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
-          <DashboardIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Monitoreo</span>
-        </Link>
+            <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Monitoreo</p>
+            <Link to="/alertas" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200 relative">
+              <NotificationsIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Alertas</span>
+              {alertasNoLeidas > 0 && (
+                <span className="absolute right-3 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  {alertasNoLeidas > 9 ? '9+' : alertasNoLeidas}
+                </span>
+              )}
+            </Link>
+            <Link to="/actividad" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <AssessmentIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Actividad</span>
+            </Link>
+            <Link to="/monitoreo" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <DashboardIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Monitoreo</span>
+            </Link>
 
-        {/* SECCIÓN: CONFIGURACIÓN */}
-        <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Sistema</p>
-        <Link to="/configuracion" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
-          <SettingsIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Configuración</span>
-        </Link>
-        <Link to="/reportes" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
-          <AssessmentIcon fontSize="small" className="text-blue-200" />
-          <span className="text-sm font-medium">Reportes</span>
-        </Link>
+            <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Sistema</p>
+            <Link to="/configuracion" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <SettingsIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Configuración</span>
+            </Link>
+            <Link to="/reportes" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <AssessmentIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Reportes</span>
+            </Link>
+          </>
+        )}
+
+        {/* ========== MENÚ PROVEEDOR ========== */}
+        {rol === 'proveedor' && (
+          <>
+            <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-2">Panel Proveedor</p>
+            <Link to="/proveedor" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <DashboardIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Dashboard</span>
+            </Link>
+            <Link to="/proveedor/perfil" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <PeopleIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Mis Datos</span>
+            </Link>
+
+            <p className="text-xs text-blue-300 uppercase tracking-wider px-3 mb-1 mt-6">Inventario y Ventas</p>
+            <Link to="/proveedor/productos" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <LocalShippingIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Productos / Servicios</span>
+            </Link>
+            <Link to="/proveedor/pedidos" className="hover:bg-blue-600/80 p-3 rounded-lg flex items-center gap-3 transition-all duration-200">
+              <AssessmentIcon fontSize="small" className="text-blue-200" />
+              <span className="text-sm font-medium">Pedidos / Solicitudes</span>
+            </Link>
+          </>
+        )}
 
         {/* Espacio adicional al final para mejor scroll */}
         <div className="h-4"></div>

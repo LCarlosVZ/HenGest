@@ -1,8 +1,7 @@
 import os
 from flask import Blueprint, jsonify, send_file, request
 from flask_jwt_extended import jwt_required
-from models.reporte import Reporte
-from models.models_admin import db, Proveedor, Veterinario, Avicultor
+from backend.models import db, Reporte, Proveedor, Veterinario, Avicultor
 from datetime import datetime
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
@@ -10,23 +9,13 @@ from sqlalchemy import text
 
 reportes_bp = Blueprint('reportes', __name__)
 
-def verificar_estructura_db():
-    try:
-        db.session.execute(text("SELECT archivo FROM reportes LIMIT 1"))
-    except Exception:
-        db.session.rollback()
-        try:
-            db.session.execute(text("ALTER TABLE reportes ADD COLUMN archivo VARCHAR(255)"))
-            db.session.commit()
-        except:
-            db.session.rollback()
+# El directorio base para reportes se mantiene igual
 
 BASE_REPORTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'reportes')
 
 @reportes_bp.route('/reportes', methods=['GET'])
 @jwt_required()
 def obtener_reportes():
-    verificar_estructura_db()
     try:
         fecha_inicio = request.args.get('fecha_inicio')
         fecha_fin = request.args.get('fecha_fin')
@@ -56,7 +45,6 @@ def obtener_reportes():
 @reportes_bp.route('/reportes/<int:id>/descargar', methods=['GET'])
 @jwt_required()
 def descargar_reporte(id):
-    verificar_estructura_db()
     try:
         reporte = Reporte.query.get(id)
         if not reporte:
@@ -94,7 +82,6 @@ def eliminar_reporte(id):
 @reportes_bp.route('/reportes', methods=['POST'])
 @jwt_required()
 def crear_reporte():
-    verificar_estructura_db()
     try:
         ahora = datetime.now()
         anio = ahora.strftime('%Y')

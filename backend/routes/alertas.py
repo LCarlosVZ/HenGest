@@ -1,7 +1,6 @@
 from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required
-from models.alerta import Alerta
-from models.models_admin import db
+from backend.models import db, AlertaSistema
 
 alertas_bp = Blueprint('alertas', __name__)
 
@@ -9,7 +8,7 @@ alertas_bp = Blueprint('alertas', __name__)
 @jwt_required()
 def obtener_alertas():
     try:
-        alertas = Alerta.query.all()
+        alertas = AlertaSistema.query.order_by(AlertaSistema.creada_en.desc()).all()
         return jsonify([alerta.to_dict() for alerta in alertas]), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -18,7 +17,7 @@ def obtener_alertas():
 @jwt_required()
 def marcar_leida(id):
     try:
-        alerta = Alerta.query.get(id)
+        alerta = AlertaSistema.query.get(id)
         if not alerta:
             return jsonify({"error": "Alerta no encontrada"}), 404
             

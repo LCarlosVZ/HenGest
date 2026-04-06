@@ -1,4 +1,4 @@
-from models.models_admin import db
+from .db import db
 
 class Reporte(db.Model):
     __tablename__ = 'reportes'

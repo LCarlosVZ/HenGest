@@ -1,7 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
-from models.configuracion import Configuracion
-from models.models_admin import db
+from backend.models import db, ConfiguracionSistema
 
 configuracion_bp = Blueprint('configuracion', __name__)
 
@@ -9,16 +8,20 @@ configuracion_bp = Blueprint('configuracion', __name__)
 @jwt_required()
 def obtener_configuracion():
     try:
-        config = Configuracion.query.first()
-        if not config:
-            # Crear por defecto
-            config = Configuracion(nombre_sistema="HENGEST", email_contacto="admin@hengest.com")
-            db.session.add(config)
-            db.session.commit()
+        # Intentar obtener las configuraciones clave-valor
+        configs = ConfiguracionSistema.query.all()
+        
+        # Mapear a un objeto simple para el frontend
+        config_dict = {c.clave: c.valor for c in configs}
+        
+        # Asegurar valores por defecto si no existen
+        if 'nombre_sistema' not in config_dict:
+            config_dict['nombre_sistema'] = "HENGEST"
+        if 'email_contacto' not in config_dict:
+            config_dict['email_contacto'] = "admin@hengest.com"
             
-        return jsonify(config.to_dict()), 200
+        return jsonify(config_dict), 200
     except Exception as e:
-        db.session.rollback()
         return jsonify({"error": str(e)}), 500
 
 @configuracion_bp.route('/configuracion', methods=['PUT'])
@@ -29,18 +32,16 @@ def actualizar_configuracion():
         if not data:
             return jsonify({"error": "No se enviaron datos"}), 400
 
-        config = Configuracion.query.first()
-        if not config:
-            config = Configuracion(nombre_sistema="HENGEST", email_contacto="admin@hengest.com")
-            db.session.add(config)
-
-        if 'nombre_sistema' in data:
-            config.nombre_sistema = data['nombre_sistema']
-        if 'email_contacto' in data:
-            config.email_contacto = data['email_contacto']
+        for clave, valor in data.items():
+            config = ConfiguracionSistema.query.filter_by(clave=clave).first()
+            if config:
+                config.valor = str(valor)
+            else:
+                nueva_config = ConfiguracionSistema(clave=clave, valor=str(valor))
+                db.session.add(nueva_config)
 
         db.session.commit()
-        return jsonify({"mensaje": "Configuración actualizada", "configuracion": config.to_dict()}), 200
+        return jsonify({"mensaje": "Configuración actualizada"}), 200
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 500

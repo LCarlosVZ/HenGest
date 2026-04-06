@@ -5,8 +5,8 @@
 from flask import request, jsonify, make_response
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from werkzeug.security import generate_password_hash, check_password_hash
-from models.models_admin import db, Administrador, Proveedor, Avicultor, Veterinario, LogActividad, \
-    ConfiguracionSistema, AlertaSistema
+from backend.models import db, Administrador, Proveedor, Avicultor, Veterinario, LogActividad, \
+    ConfiguracionSistema, AlertaSistema, Producto, Pedido
 from datetime import datetime, timedelta
 import json
 from sqlalchemy import func, desc

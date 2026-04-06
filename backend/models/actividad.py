@@ -1,16 +1,26 @@
-from models.models_admin import db
+from .db import db
+from datetime import datetime
 
-class Actividad(db.Model):
-    __tablename__ = 'actividad'
+class LogActividad(db.Model):
+    """Registro de actividad del sistema"""
+    __tablename__ = 'log_actividad'
     id = db.Column(db.Integer, primary_key=True)
-    accion = db.Column(db.String(255), nullable=False)
-    usuario = db.Column(db.String(100), nullable=False)
-    fecha = db.Column(db.DateTime, nullable=False)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('administrador.id'), nullable=True)
+    usuario_nombre = db.Column(db.String(120))
+    accion = db.Column(db.String(100), nullable=False)
+    entidad = db.Column(db.String(50))
+    entidad_id = db.Column(db.Integer)
+    detalle = db.Column(db.Text)
+    ip_address = db.Column(db.String(45))
+    user_agent = db.Column(db.String(200))
+    fecha = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self):
         return {
-            'id': self.id,
-            'accion': self.accion,
-            'usuario': self.usuario,
-            'fecha': self.fecha.strftime('%Y-%m-%d %H:%M:%S') if self.fecha else None
+            "id": self.id,
+            "usuario": self.usuario_nombre or "Sistema",
+            "accion": self.accion,
+            "entidad": self.entidad,
+            "detalle": self.detalle,
+            "fecha": self.fecha.isoformat()
         }

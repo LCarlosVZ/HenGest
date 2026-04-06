@@ -1,14 +1,25 @@
-from models.models_admin import db
+from .db import db
+from datetime import datetime
 
-class Configuracion(db.Model):
-    __tablename__ = 'configuracion'
+class ConfiguracionSistema(db.Model):
+    """Parámetros configurables del sistema"""
+    __tablename__ = 'configuracion_sistema'
     id = db.Column(db.Integer, primary_key=True)
-    nombre_sistema = db.Column(db.String(255), nullable=True)
-    email_contacto = db.Column(db.String(255), nullable=True)
+    clave = db.Column(db.String(100), nullable=False, unique=True)
+    valor = db.Column(db.String(500), nullable=False)
+    descripcion = db.Column(db.String(200))
+    tipo = db.Column(db.String(50), default='texto')
+    editable = db.Column(db.Boolean, default=True)
+    actualizado_por = db.Column(db.Integer, db.ForeignKey('administrador.id'))
+    actualizado_en = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     def to_dict(self):
         return {
-            'id': self.id,
-            'nombre_sistema': self.nombre_sistema,
-            'email_contacto': self.email_contacto
+            "id": self.id,
+            "clave": self.clave,
+            "valor": self.valor,
+            "descripcion": self.descripcion,
+            "tipo": self.tipo,
+            "editable": self.editable,
+            "actualizado_en": self.actualizado_en.isoformat() if self.actualizado_en else None
         }
